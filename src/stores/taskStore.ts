@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Task, TaskCreateDTO, TaskUpdateDTO } from '../types'
+import { generateId } from '../utils/uuid'
 
 export const useTaskStore = defineStore('task', () => {
   const tasks = ref<Task[]>([])
@@ -16,23 +17,83 @@ export const useTaskStore = defineStore('task', () => {
   })
 
   function addTask(task: TaskCreateDTO) {
-    // Add task logic
+    const columnTasks = getTasksByColumn(task.columnId)
+    const newOrder = columnTasks.length
+
+    const newTask: Task = {
+      id: generateId(),
+      title: task.title,
+      description: task.description,
+      columnId: task.columnId,
+      order: newOrder,
+      tags: task.tags || [],
+      priority: task.priority || 'medium',
+      dueDate: task.dueDate,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }
+
+    tasks.value.push(newTask)
+    return newTask
   }
 
   function updateTask(id: string, updates: TaskUpdateDTO) {
-    // Update task logic
+    const task = tasks.value.find((t) => t.id === id)
+    if (task) {
+      Object.assign(task, updates, { updatedAt: new Date() })
+    }
   }
 
   function deleteTask(id: string) {
-    // Delete task logic
+    const index = tasks.value.findIndex((t) => t.id === id)
+    if (index !== -1) {
+      const deletedTask = tasks.value[index]
+      tasks.value.splice(index, 1)
+
+      // Recalculate order for tasks in the same column
+      const columnTasks = tasks.value.filter((t) => t.columnId === deletedTask.columnId)
+      columnTasks.forEach((t, idx) => {
+        t.order = idx
+      })
+    }
   }
 
   function moveTask(taskId: string, toColumnId: string, newOrder: number) {
-    // Move task logic
+    const task = tasks.value.find((t) => t.id === taskId)
+    if (task) {
+      const oldColumnId = task.columnId
+      task.columnId = toColumnId
+      task.order = newOrder
+      task.updatedAt = new Date()
+
+      // Recalculate orders for both columns
+      if (oldColumnId !== toColumnId) {
+        const oldColumnTasks = tasks.value.filter((t) => t.columnId === oldColumnId)
+        oldColumnTasks.forEach((t, idx) => {
+          t.order = idx
+        })
+      }
+
+      const newColumnTasks = tasks.value.filter((t) => t.columnId === toColumnId)
+      newColumnTasks.forEach((t, idx) => {
+        t.order = idx
+      })
+    }
   }
 
   function reorderTasks(columnId: string, fromIndex: number, toIndex: number) {
-    // Reorder tasks logic
+    const columnTasks = getTasksByColumn(columnId)
+    if (fromIndex < 0 || fromIndex >= columnTasks.length || toIndex < 0 || toIndex >= columnTasks.length) {
+      return
+    }
+
+    const [movedTask] = columnTasks.splice(fromIndex, 1)
+    columnTasks.splice(toIndex, 0, movedTask)
+
+    // Update order values
+    columnTasks.forEach((task, idx) => {
+      task.order = idx
+    })
   }
 
   return {
