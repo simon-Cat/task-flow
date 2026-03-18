@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, watch } from 'vue'
 import { useBoardStore } from '../../stores/boardStore'
 
 const boardStore = useBoardStore()
@@ -137,7 +137,6 @@ const focusOnExpand = async () => {
 }
 
 // Watch for expand state to focus on input
-import { watch } from 'vue'
 watch(() => isExpanded.value, focusOnExpand)
 </script>
 

@@ -155,7 +155,6 @@ function onTaskDrop(event: DragEvent) {
   min-width: 350px;
   height: 100%;
   background: white;
-  dark:bg-slate-700;
   border-radius: 0.5rem;
   display: flex;
   flex-direction: column;

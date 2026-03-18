@@ -47,14 +47,14 @@ export const useTaskStore = defineStore('task', () => {
   function deleteTask(id: string) {
     const index = tasks.value.findIndex((t) => t.id === id)
     if (index !== -1) {
-      const deletedTask = tasks.value[index]
-      tasks.value.splice(index, 1)
-
-      // Recalculate order for tasks in the same column
-      const columnTasks = tasks.value.filter((t) => t.columnId === deletedTask.columnId)
-      columnTasks.forEach((t, idx) => {
-        t.order = idx
-      })
+      const deletedTask = tasks.value.splice(index, 1)[0]
+      if (deletedTask) {
+        // Recalculate order for tasks in the same column
+        const columnTasks = tasks.value.filter((t) => t.columnId === deletedTask.columnId)
+        columnTasks.forEach((t, idx) => {
+          t.order = idx
+        })
+      }
     }
   }
 
@@ -87,7 +87,10 @@ export const useTaskStore = defineStore('task', () => {
       return
     }
 
-    const [movedTask] = columnTasks.splice(fromIndex, 1)
+    const movedTask = columnTasks[fromIndex]
+    if (!movedTask) return
+
+    columnTasks.splice(fromIndex, 1)
     columnTasks.splice(toIndex, 0, movedTask)
 
     // Update order values

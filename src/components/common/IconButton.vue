@@ -59,16 +59,6 @@ function handleClick(event: MouseEvent) {
     emit('click', event)
   }
 }
-
-function onMouseEnter() {
-  if (props.tooltip) {
-    showTooltip.value = true
-  }
-}
-
-function onMouseLeave() {
-  showTooltip.value = false
-}
 </script>
 
 <style scoped>
